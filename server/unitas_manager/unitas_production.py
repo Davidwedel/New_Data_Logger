@@ -137,7 +137,7 @@ def make_driver(headless: bool = False):
         options.add_argument("--headless")
     # GeckoDriverManager caches driver automatically
     return webdriver.Firefox(
-        service=Service(GeckoDriverManager().install()),
+        service=Service(executable_path="/usr/local/bin/geckodriver"),
         options=options
     )
 

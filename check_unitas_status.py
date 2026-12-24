@@ -15,7 +15,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "server/unitas_manage
 
 from selenium import webdriver
 from selenium.webdriver.firefox.service import Service
-from webdriver_manager.firefox import GeckoDriverManager
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -31,7 +30,7 @@ def make_driver(headless: bool = False):
     if headless:
         options.add_argument("--headless")
     return webdriver.Firefox(
-        service=Service(GeckoDriverManager().install()),
+        service=Service(executable_path="/usr/local/bin/geckodriver"),
         options=options
     )
 
@@ -128,6 +127,17 @@ def main():
         action="store_true",
         help="Run browser in headless mode"
     )
+    parser.add_argument(
+        "--dump-titles",
+        action="store_true",
+        help="Print every date title found on the production page (debug date matching)"
+    )
+    parser.add_argument(
+        "--wait",
+        type=int,
+        default=0,
+        help="Extra seconds to wait after the page opens before checking (rule out slow loading)"
+    )
     args = parser.parse_args()
 
     # Determine dates to check
@@ -168,6 +178,18 @@ def main():
 
         print("Opening production page...")
         open_production_page(driver, FARM_ID, HOUSE_ID, TIMEOUT)
+
+        if args.wait:
+            import time
+            print(f"Waiting {args.wait}s for page content...")
+            time.sleep(args.wait)
+
+        if args.dump_titles:
+            titles = driver.find_elements(By.XPATH, "//div[@data-cy='title']")
+            print(f"\nFound {len(titles)} title element(s) on the page:")
+            for t in titles:
+                print(f"  {t.text!r}")
+            print("")
 
         # Check status for all dates
         results = {}
