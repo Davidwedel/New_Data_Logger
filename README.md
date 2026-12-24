@@ -72,7 +72,6 @@ All configuration is stored in `~/.datalogger/config.json`:
     "password": "your_password",
     "farm_id": "your_farm_id",
     "house_id": "your_house_id",
-    "cooler_log_enabled": true,
     "cooler_log_initials": "XX"
   },
   "xml": {

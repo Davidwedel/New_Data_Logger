@@ -116,11 +116,6 @@
       <input type="text" id="Cooler_Log_Initials" name="Cooler_Log_Initials" maxlength="10">
     </div>
 
-    <div class="spinner-container">
-      <span class="spinner-label">Enable Cooler Log</span>
-      <input type="checkbox" id="Cooler_Log_To_Unitas" name="Cooler_Log_To_Unitas">
-    </div>
-
     <button type="submit" class="floating-btn" style="position:static; margin-top:20px;">Save Settings</button>
     <div id="settingsMsg" style="margin-top:10px;"></div>
   </form>
@@ -188,7 +183,6 @@
         if (data.Farm_ID) document.getElementById('Farm_ID').value = data.Farm_ID;
         if (data.House_ID) document.getElementById('House_ID').value = data.House_ID;
         if (data.Cooler_Log_Initials) document.getElementById('Cooler_Log_Initials').value = data.Cooler_Log_Initials;
-        document.getElementById('Cooler_Log_To_Unitas').checked = data.Cooler_Log_To_Unitas === true;
         settingsHasUnsavedChanges = false;
       })
       .catch(err => console.error('Error loading config:', err));
@@ -254,8 +248,7 @@
           Unitas_Password: document.getElementById('Unitas_Password').value,
           Farm_ID: document.getElementById('Farm_ID').value,
           House_ID: document.getElementById('House_ID').value,
-          Cooler_Log_Initials: document.getElementById('Cooler_Log_Initials').value,
-          Cooler_Log_To_Unitas: document.getElementById('Cooler_Log_To_Unitas').checked
+          Cooler_Log_Initials: document.getElementById('Cooler_Log_Initials').value
         })
       });
       const secretsData = await secretsResponse.json();

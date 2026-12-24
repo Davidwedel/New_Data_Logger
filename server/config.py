@@ -39,7 +39,6 @@ DEFAULT_CONFIG = {
         "password": "",
         "farm_id": "",
         "house_id": "",
-        "cooler_log_enabled": True,
         "cooler_log_initials": ""
     },
     "xml": {
@@ -198,7 +197,6 @@ def get_flat_config() -> Dict[str, Any]:
     flat["Unitas_Password"] = config["unitas"]["password"]
     flat["Farm_ID"] = config["unitas"]["farm_id"]
     flat["House_ID"] = config["unitas"]["house_id"]
-    flat["Cooler_Log_To_Unitas"] = config["unitas"]["cooler_log_enabled"]
     flat["Cooler_Log_Initials"] = config["unitas"]["cooler_log_initials"]
 
     # XML settings

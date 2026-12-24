@@ -256,6 +256,7 @@
       'door_open',
       'door_closed',
       'send_to_bot',
+      'log_cooler_to_unitas',
       'manual_send_button'
     ];
 
@@ -264,6 +265,7 @@
       'id': 'ID',
       'date': 'Date',
       'send_to_bot': 'Schedule Send to Unitas',
+      'log_cooler_to_unitas': 'Log Cooler to Unitas',
       'manual_send_button': 'Manual Send',
       'belt_eggs': 'Belt Eggs',
       'floor_eggs': 'Floor Eggs',
@@ -344,6 +346,9 @@
       } else if (key === 'send_to_bot') {
         const isChecked = (value === 1 || value === '1' || value === true) ? 'checked' : '';
         html += `<input type="checkbox" name="${key}" ${isChecked} onchange="handleSendToUnitasClick(this)" onclick="checkRequiredFieldsBeforeToggle(event, this)" style="width:18px; height:18px;">`;
+      } else if (key === 'log_cooler_to_unitas') {
+        const isChecked = (value === 1 || value === '1' || value === true) ? 'checked' : '';
+        html += `<input type="checkbox" name="${key}" ${isChecked} onchange="updateCheckboxField(this)" style="width:18px; height:18px;">`;
       } else if (key === 'manual_send_button') {
         html += `<button type="button" onclick="manualSendToUnitas(event)" style="padding:6px 12px; font-size:13px; cursor:pointer; background:#dc3545; color:white; border:none; border-radius:3px; white-space:nowrap; font-weight:500;">Manual Send</button>`;
       } else if (key === 'eggs_picked_up' || key === 'drinkers_clean' || key === 'birds_under_slats' || key === 'safe_indoors' || key === 'safe_outdoors' || key === 'equipment_functioning' || key === 'predator_activity') {
@@ -699,8 +704,8 @@
       const checkboxes = form.querySelectorAll('input[type="checkbox"]');
       checkboxes.forEach(checkbox => {
         if (checkbox.name && checkbox.name !== 'id' && checkbox.name !== 'date') {
-          // send_to_bot uses 0/1, others use Yes/No
-          if (checkbox.name === 'send_to_bot') {
+          // send_to_bot and log_cooler_to_unitas use 0/1, others use Yes/No
+          if (checkbox.name === 'send_to_bot' || checkbox.name === 'log_cooler_to_unitas') {
             data[checkbox.name] = checkbox.checked ? 1 : 0;
           } else {
             data[checkbox.name] = checkbox.checked ? 'Yes' : 'No';

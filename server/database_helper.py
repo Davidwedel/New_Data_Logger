@@ -98,6 +98,7 @@ def migrate_schema(conn):
     # Define expected columns for Daily_User_Log
     expected_user_columns = {
         'send_to_bot': 'INTEGER DEFAULT 0',
+        'log_cooler_to_unitas': 'INTEGER DEFAULT 0',
         'nutritionist': 'TEXT',
         'ration_used': 'TEXT',
         'sent_to_unitas_at': 'TIMESTAMP',
@@ -211,6 +212,18 @@ def insert_pallet_log(
     return _insert_into_table(db_file, "Pallet_Log", payload)
 
 
+def _get_last_cooler_choice(db_file, date_str):
+    """Return log_cooler_to_unitas from the latest user log before date_str (0 if none)"""
+    conn = sqlite3.connect(db_file)
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT log_cooler_to_unitas FROM Daily_User_Log WHERE date < ? ORDER BY date DESC LIMIT 1",
+        (date_str,)
+    )
+    row = cur.fetchone()
+    conn.close()
+    return 1 if row and row[0] else 0
+
 def insert_daily_user_log(
     db_file,
     date=None,
@@ -244,10 +257,15 @@ def insert_daily_user_log(
     eggs_picked_up=None,
     door_open=None,
     door_closed=None,
+    log_cooler_to_unitas=None,
 ):
     # Auto-set total_eggs to equal belt_eggs if not provided
     if total_eggs is None and belt_eggs is not None:
         total_eggs = int(belt_eggs or 0)
+
+    # A new day keeps the cooler checkbox state of the most recent earlier day
+    if log_cooler_to_unitas is None:
+        log_cooler_to_unitas = _get_last_cooler_choice(db_file, date)
 
     payload = {k: v for k, v in locals().items() if v is not None and k != 'db_file'}
     return _insert_into_table(db_file, "Daily_User_Log", payload)
@@ -562,6 +580,7 @@ def get_dates_pending_coolerlog_upload(db_file):
     1. Bot log data with cooler temperatures
     2. NOT yet logged to Unitas (cooler_logged_at IS NULL)
     3. Have valid cooler temperature data (not NULL or empty)
+    4. "Log Cooler to Unitas" checked in that day's user log
     Returns list of date strings in ISO format
     """
     conn = sqlite3.connect(db_file)
@@ -573,6 +592,11 @@ def get_dates_pending_coolerlog_upload(db_file):
         WHERE cooler_logged_at IS NULL
         AND (cooler_temp_am IS NOT NULL OR cooler_temp_pm IS NOT NULL)
         AND (cooler_temp_am != '' OR cooler_temp_pm != '')
+        AND EXISTS (
+            SELECT 1 FROM Daily_User_Log u
+            WHERE u.date = Daily_Bot_Log.date
+            AND u.log_cooler_to_unitas = 1
+        )
         ORDER BY date ASC
     """
 

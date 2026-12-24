@@ -68,7 +68,6 @@ DB_FILE.parent.mkdir(parents=True, exist_ok=True)
 config = get_flat_config()
 
 RETRIEVE_FROM_XML_TIME = config["retrieve_from_xml_time"]
-LOG_COOLER_TO_UNITAS = config["Cooler_Log_To_Unitas"]
 TIMEOUT = config["Timeout"]
 
 
@@ -188,14 +187,14 @@ else:
     else:
         logger.info(f"Skipping startup upload check (deployment mode: {deployment_mode})")
 
-    # Check for pending coolerlog uploads if enabled (production only)
-    if LOG_COOLER_TO_UNITAS and deployment_mode == "production":
+    # Check for pending coolerlog uploads (production only)
+    if deployment_mode == "production":
         logger.info("Checking for pending coolerlog uploads on startup...")
         try:
             coolerlog.run_coolerlog_to_unitas(DB_FILE)
         except Exception as e:
             logger.error(f"Error processing pending coolerlog uploads on startup: {e}")
-    elif LOG_COOLER_TO_UNITAS:
+    else:
         logger.info(f"Skipping startup coolerlog upload (deployment mode: {deployment_mode})")
 
     # ─── Scheduling ───
@@ -207,12 +206,12 @@ else:
     schedule.every().day.at(cooler_backup_time).do(db.backup_cooler_logs, DB_FILE)
     logger.info(f"Cooler log backup scheduled at {cooler_backup_time}")
 
-    # Schedule coolerlog to Unitas if enabled (production only)
-    if LOG_COOLER_TO_UNITAS and deployment_mode == "production":
+    # Schedule coolerlog to Unitas (production only)
+    if deployment_mode == "production":
         unitas_time = jobs.schedule_offset(RETRIEVE_FROM_XML_TIME, 2)  # Two minutes after XML processing
         schedule.every().day.at(unitas_time).do(coolerlog.run_coolerlog_to_unitas, DB_FILE)
         logger.info(f"Cooler log to Unitas scheduled at {unitas_time}")
-    elif LOG_COOLER_TO_UNITAS:
+    else:
         logger.info(f"Skipping coolerlog upload scheduling (deployment mode: {deployment_mode})")
 
     # Schedule daily database check for pending Unitas uploads at 3 AM (production only)

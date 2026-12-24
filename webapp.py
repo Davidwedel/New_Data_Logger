@@ -491,7 +491,6 @@ def get_secrets():
             "Unitas_Password": config["unitas"]["password"],
             "Farm_ID": config["unitas"]["farm_id"],
             "House_ID": config["unitas"]["house_id"],
-            "Cooler_Log_To_Unitas": config["unitas"]["cooler_log_enabled"],
             "Cooler_Log_Initials": config["unitas"]["cooler_log_initials"],
             "path_to_xmls": config["xml"]["path"],
             "how_long_to_save_old_files": config["xml"]["retention_days"],
@@ -524,8 +523,6 @@ def save_secrets():
             config["unitas"]["farm_id"] = data["Farm_ID"]
         if "House_ID" in data:
             config["unitas"]["house_id"] = data["House_ID"]
-        if "Cooler_Log_To_Unitas" in data:
-            config["unitas"]["cooler_log_enabled"] = data["Cooler_Log_To_Unitas"]
         if "Cooler_Log_Initials" in data:
             config["unitas"]["cooler_log_initials"] = data["Cooler_Log_Initials"]
         if "path_to_xmls" in data:
