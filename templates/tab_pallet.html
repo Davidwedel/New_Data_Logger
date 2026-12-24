@@ -1,5 +1,6 @@
 <div id="pallet" class="tabcontent">
   <h2>Pallet Entry</h2>
+  <div style="overflow-x:auto;">
   <table>
     <thead>
       <tr>
@@ -11,13 +12,14 @@
     </thead>
     <tbody>
       <tr>
-        <td><input type="text" id="palletId" placeholder="Enter Pallet ID"></td>
-        <td><input type="number" id="palletWeight" value="0" min="0" step="1"></td>
-        <td><input type="number" id="caseWeight" value="0" min="0" step="0.01"></td>
+        <td><input type="text" id="palletId" placeholder="Enter Pallet ID" style="width:100%; min-width:60px; box-sizing:border-box;"></td>
+        <td><input type="number" id="palletWeight" value="0" min="0" step="1" style="width:100%; min-width:60px; box-sizing:border-box;"></td>
+        <td><input type="number" id="caseWeight" value="0" min="0" step="0.01" style="width:100%; min-width:60px; box-sizing:border-box;"></td>
         <td><span id="birdAge" style="font-weight: bold;">-</span></td>
       </tr>
     </tbody>
   </table>
+  </div>
   <br>
 
   <p><strong>Yolk Color:</strong></p>
@@ -33,7 +35,7 @@
   <br>
   <br>
   <h3>Recent Pallet Entries</h3>
-  <div id="palletLogContainer">
+  <div id="palletLogContainer" style="overflow-x:auto;">
     <table id="palletLogTable" style="width: 100%; border-collapse: collapse;">
       <thead>
         <tr style="background-color: #f0f0f0;">
