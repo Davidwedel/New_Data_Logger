@@ -188,13 +188,15 @@ else:
     else:
         logger.info(f"Skipping startup upload check (deployment mode: {deployment_mode})")
 
-    # Check for pending coolerlog uploads if enabled
-    if LOG_COOLER_TO_UNITAS:
+    # Check for pending coolerlog uploads if enabled (production only)
+    if LOG_COOLER_TO_UNITAS and deployment_mode == "production":
         logger.info("Checking for pending coolerlog uploads on startup...")
         try:
             coolerlog.run_coolerlog_to_unitas(DB_FILE)
         except Exception as e:
             logger.error(f"Error processing pending coolerlog uploads on startup: {e}")
+    elif LOG_COOLER_TO_UNITAS:
+        logger.info(f"Skipping startup coolerlog upload (deployment mode: {deployment_mode})")
 
     # ─── Scheduling ───
     schedule.every().day.at(RETRIEVE_FROM_XML_TIME).do(jobs.xml_to_db_job, args, DB_FILE)  # XML → DB
@@ -205,11 +207,13 @@ else:
     schedule.every().day.at(cooler_backup_time).do(db.backup_cooler_logs, DB_FILE)
     logger.info(f"Cooler log backup scheduled at {cooler_backup_time}")
 
-    # Schedule coolerlog to Unitas if enabled
-    if LOG_COOLER_TO_UNITAS:
+    # Schedule coolerlog to Unitas if enabled (production only)
+    if LOG_COOLER_TO_UNITAS and deployment_mode == "production":
         unitas_time = jobs.schedule_offset(RETRIEVE_FROM_XML_TIME, 2)  # Two minutes after XML processing
         schedule.every().day.at(unitas_time).do(coolerlog.run_coolerlog_to_unitas, DB_FILE)
         logger.info(f"Cooler log to Unitas scheduled at {unitas_time}")
+    elif LOG_COOLER_TO_UNITAS:
+        logger.info(f"Skipping coolerlog upload scheduling (deployment mode: {deployment_mode})")
 
     # Schedule daily database check for pending Unitas uploads at 3 AM (production only)
     if deployment_mode == "production":
