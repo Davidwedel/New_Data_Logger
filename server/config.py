@@ -79,6 +79,11 @@ DEFAULT_CONFIG = {
         ],
         "rations": []
     },
+    "feeder": {
+        # Tab for the ESP32 chicken feeder. Needs the feedlink package (server/) from
+        # https://github.com/Davidwedel/Feed_By_Weight
+        "enabled": False
+    },
     "deployment": {
         "mode": "localhost",
         "localhost_port": 5000,

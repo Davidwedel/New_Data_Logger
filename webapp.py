@@ -53,6 +53,18 @@ except Exception as e:
     print(f"STARTUP ERROR: {e}")
     # Continue to allow Flask to start, but routes will show error page
 
+# Optional tab for the ESP32 chicken feeder. The code is the feedlink package (server/) from
+# https://github.com/Davidwedel/Feed_By_Weight
+# A problem here must not take down the rest of the site.
+FEEDER_ENABLED = False
+try:
+    if load_config()["feeder"]["enabled"]:
+        from feedlink.web import create_blueprint
+        app.register_blueprint(create_blueprint(), url_prefix="/feed-control")
+        FEEDER_ENABLED = True
+except Exception as e:
+    print(f"Feeder tab not loaded: {e}")
+
 def fetch_nws_weather(station_id):
     """Fetch current weather from National Weather Service station"""
     try:
@@ -131,7 +143,7 @@ def check_startup_error(f):
 @app.context_processor
 def inject_config_status():
     """Inject configuration status into all templates"""
-    return dict(config_needs_setup=CONFIG_NEEDS_SETUP)
+    return dict(config_needs_setup=CONFIG_NEEDS_SETUP, feeder_enabled=FEEDER_ENABLED)
 
 def render_startup_error():
     """Render a helpful error page when config/database initialization fails"""

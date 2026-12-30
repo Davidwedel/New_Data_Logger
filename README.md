@@ -131,6 +131,20 @@ python datalogger_service.py --CoolerLogToUnitas
 python webapp.py
 ```
 
+### Feeder Tab (optional)
+
+Shows live status and past feeds from the ESP32 chicken feeder. The feeder's firmware and the
+`feedlink` package behind this tab are in [Feed_By_Weight](https://github.com/Davidwedel/Feed_By_Weight).
+
+On a machine with a feeder, install `feedlink` from that repo's `server/` folder, set up its
+`feedlink.service`, and set `feeder.enabled` to `true` in `config.json`:
+
+```bash
+sudo /opt/rec/venv/bin/pip install /path/to/Feed_By_Weight/server
+```
+
+It is off by default, and everything else works without it.
+
 ### Service Management
 
 ```bash

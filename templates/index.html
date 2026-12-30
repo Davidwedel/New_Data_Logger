@@ -10,6 +10,9 @@
   <button class="tablinks" onclick="openTab(event, 'settings')">Farm Settings</button>
   <button class="tablinks" onclick="openTab(event, 'advanced')">Advanced</button>
   <button class="tablinks" onclick="loadHistoryTab(event)">History</button>
+  {% if feeder_enabled %}
+  <button class="tablinks" onclick="loadFeederTab(event)">Feeder</button>
+  {% endif %}
 </div>
 
 <!-- Include tab content partials -->
@@ -18,4 +21,7 @@
 {% include 'tab_settings.html' %}
 {% include 'tab_advanced.html' %}
 {% include 'tab_history.html' %}
+{% if feeder_enabled %}
+{% include 'feedlink/tab_feeder.html' %}
+{% endif %}
 {% endblock %}
